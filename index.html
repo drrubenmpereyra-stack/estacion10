@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Coloquio de Integración | Estación 10</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <style>
+        body { background: #050508; color: #d4af37; font-family: sans-serif; display: flex; justify-content: center; padding: 20px; }
+        .box { border: 1px solid #d4af37; padding: 30px; max-width: 700px; background: #0d1117; width: 100%; }
+        textarea { width: 100%; height: 150px; background: #000; border: 1px solid #d4af37; color: #d4af37; padding: 10px; margin: 15px 0; box-sizing: border-box; }
+        .boton { display: block; width: 100%; padding: 15px; margin: 10px 0; background: #000; border: 1px solid #d4af37; color: #d4af37; cursor: pointer; }
+        .boton:hover { background: #d4af37; color: #000; }
+        input { width: 100%; padding: 10px; margin-bottom: 20px; background: #000; border: 1px solid #d4af37; color: #d4af37; box-sizing: border-box; }
+        #finalizado { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="box" id="formulario">
+    <h3>ESTACIÓN 10: COLOQUIO DE INTEGRACIÓN</h3>
+    <p>Sintetice su recorrido por la Clínica de la Convergencia. Defina cómo articulará en su práctica profesional los hitos neurobiológicos con el abordaje psicoanalítico.</p>
+    
+    <input type="text" id="nombre" placeholder="APELLIDO Nombre">
+    <textarea id="sintesis" placeholder="Escriba aquí su propuesta de abordaje final..."></textarea>
+    
+    <button class="boton" onclick="guardarColoquio()">ENVIAR COLOQUIO Y FINALIZAR</button>
+</div>
+
+<div class="box" id="finalizado">
+    <h3>COLOQUIO RECIBIDO</h3>
+    <p>Su síntesis ha sido registrada para la auditoría final. Gracias por completar el ciclo de formación.</p>
+    <button class="boton" onclick="window.location.href='https://drrubenmpereyra-stack.github.io/mapa-global-estaciones/'">VOLVER AL MAPA</button>
+</div>
+
+<script>
+    const firebaseConfig = { apiKey: "AIzaSyD47_2UtWLFI_VRVvvXVAqn4zZzZ4d1ggo", projectId: "av-clinica-convergencia", authDomain: "av-clinica-convergencia.firebaseapp.com", databaseURL: "https://av-clinica-convergencia-default-rtdb.firebaseio.com", storageBucket: "av-clinica-convergencia.firebasestorage.app", messagingSenderId: "939404425675", appId: "1:939404425675:web:8cfae157099efabd741e4e" };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    async function guardarColoquio() {
+        const usuario = document.getElementById('nombre').value;
+        const texto = document.getElementById('sintesis').value;
+
+        if(!usuario || !texto) return alert("Por favor, complete todos los campos.");
+
+        try {
+            await db.collection("resultados_estacion_10").add({
+                usuario,
+                sintesis: texto,
+                fecha: new Date().toISOString()
+            });
+            document.getElementById('formulario').style.display = 'none';
+            document.getElementById('finalizado').style.display = 'block';
+        } catch (e) {
+            alert("Error: " + e.message);
+        }
+    }
+</script>
+</body>
+</html>
